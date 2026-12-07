@@ -14,8 +14,22 @@ button,select,input{font:inherit;min-height:44px;padding:8px 12px;border:1px sol
 .pay{background:#18794e;color:#fff;border-color:#18794e;font-weight:600}.sm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
 .sm button{padding:6px}li{margin:6px 0;font-size:14px}#st{color:#b00020}.add{display:flex;gap:6px}.add input{flex:1;min-width:0}
 .part input{width:80px}@media(min-width:600px){.g{grid-template-columns:repeat(6,auto)}.g .pay,.g select{grid-column:auto}}
+.modal{display:none;position:fixed;inset:0;background:#0007;z-index:20;align-items:flex-end;justify-content:center}
+.box{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px}
+.box label{display:block;margin:8px 0 2px;font-size:14px;color:#444}.box input,.box select{width:100%}.box .bar button{flex:1}
+.ct{margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}.ct a{color:#0066b8;word-break:break-all}
+.gb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.gb button{flex:1}
+@media(min-width:600px){.modal{align-items:center}.box{border-radius:14px}}
 </style></head><body>
-<h1>Gestion des groupes</h1><div class="top"><div class="tot" id="tot"></div><div id="tabs"></div></div><div id="st"></div><div id="vue"></div>
+<h1>Gestion des groupes</h1><div class="top"><div class="tot" id="tot"></div><div id="tabs"></div></div><div id="st"></div>
+<div class="modal" id="md"><div class="box"><h3 id="mt" style="margin-top:0"></h3><input type="hidden" id="f_id">
+<label>Nom *</label><input id="f_nom" autocomplete="off">
+<label>Téléphone élève (facultatif)</label><input id="f_tel" type="tel" inputmode="tel">
+<label>Email (facultatif)</label><input id="f_email" type="email" inputmode="email" autocapitalize="off">
+<label>Téléphone parent (facultatif)</label><input id="f_tp" type="tel" inputmode="tel">
+<label>Groupe</label><select id="f_grp"></select>
+<div class="bar"><button class="pay" onclick="enreg()">Enregistrer</button><button onclick="fermer()">Annuler</button></div>
+<div class="bar"><button id="fdel" style="color:#b00020" onclick="supprModal()">Supprimer l'élève</button></div></div></div><div id="vue"></div>
 <h3>Historique</h3><ul id="hist"></ul>
 <div class="bar"><button onclick="annuler()">↩ Annuler la dernière action</button><button onclick="charger()">Actualiser</button></div>
 <script>
@@ -41,25 +55,37 @@ function groupeSeance(){const c=[...document.querySelectorAll(".pr:checked")].ma
 act("Séance "+G().nom+" : "+c.length+" présents",()=>Promise.all(old.map(([i,s])=>setE(i,{seances:s+1}))),()=>Promise.all(old.map(([i,s])=>setE(i,{seances:s}))))}
 function deplacer(id,v){if(v==="")return;const e=ELV(id),from=e.groupe_id,to=+v,tn=D.groupes.find(x=>x.id===to).nom;
 act(e.nom+" : "+G().nom+" → "+tn,()=>setE(id,{groupe_id:to}),()=>setE(id,{groupe_id:from}))}
-function renommer(id){const e=ELV(id),n=prompt("Nom",e.nom);if(n&&n.trim())act("",()=>setE(id,{nom:n.trim()}))}
 function corriger(id){const e=ELV(id),n=prompt("Nombre de séances",e.seances);if(n!==null&&n.trim()!==""&&!isNaN(n)){const s=e.seances;act(e.nom+" : séances = "+n,()=>setE(id,{seances:+n}),()=>setE(id,{seances:s}))}}
 function suppr(id){const e=ELV(id);if(confirm("Supprimer "+e.nom+" ?"))act(e.nom+" supprimé",()=>api("gg_eleves?id=eq."+id,"DELETE"),()=>api("gg_eleves","POST",{groupe_id:e.groupe_id,nom:e.nom,seances:e.seances,paye:e.paye,note:e.note}))}
-function ajout(){const n=$("nv").value.trim();if(n)act(n+" ajouté à "+G().nom,()=>api("gg_eleves","POST",{groupe_id:G().id,nom:n,seances:0}))}
 function nouveauGroupe(){const n=prompt("Nom du groupe");if(!n)return;act("Groupe "+n+" créé",()=>api("gg_groupes","POST",{nom:n.trim(),part:/3\s*[eè]me/i.test(n)?14:16,ordre:D.groupes.length}))}
 function part(v){if(v!==""&&!isNaN(v))act("",()=>api("gg_groupes?id=eq."+G().id,"PATCH",{part:+v}))}
 function najet(){const n=prompt("Total Mme Najet",D.najet);if(n!==null&&n.trim()!==""&&!isNaN(n)){const o=D.najet;act("Total Mme Najet corrigé : "+n,()=>putN(+n),()=>putN(o))}}
+
+const F=["nom","tel","email","tel_parent"],V=x=>(x||"").trim()||null;
+function ouvrir(id){const e=id?ELV(id):{};$("f_id").value=id||"";$("f_nom").value=e.nom||"";$("f_tel").value=e.tel||"";$("f_email").value=e.email||"";$("f_tp").value=e.tel_parent||"";
+$("f_grp").innerHTML=D.groupes.map(x=>`<option value="${x.id}" ${x.id==(e.groupe_id||G().id)?"selected":""}>${esc(x.nom)}</option>`).join("");
+$("mt").textContent=id?"Modifier l'élève":"Nouvel élève";$("fdel").style.display=id?"":"none";$("md").style.display="flex"}
+function fermer(){$("md").style.display="none"}
+function enreg(){const nom=$("f_nom").value.trim();if(!nom){alert("Le nom est obligatoire");return}
+const o={nom:nom,tel:V($("f_tel").value),email:V($("f_email").value),tel_parent:V($("f_tp").value),groupe_id:+$("f_grp").value},id=+$("f_id").value;fermer();
+if(id){const e=ELV(id),old={nom:e.nom,tel:e.tel||null,email:e.email||null,tel_parent:e.tel_parent||null,groupe_id:e.groupe_id};act(nom+" : fiche modifiée"+(old.groupe_id!==o.groupe_id?" (groupe changé)":""),()=>setE(id,o),()=>setE(id,old))}
+else act(nom+" ajouté",()=>api("gg_eleves","POST",Object.assign({seances:0},o)))}
+function supprModal(){const id=+$("f_id").value;fermer();suppr(id)}
+function renGroupe(){const n=prompt("Nouveau nom du groupe",G().nom);if(n&&n.trim()){const o=G().nom,i=G().id;act(o+" renommé en "+n.trim(),()=>api("gg_groupes?id=eq."+i,"PATCH",{nom:n.trim()}),()=>api("gg_groupes?id=eq."+i,"PATCH",{nom:o}))}}
+function supprGroupe(){if(EL().length){alert("Déplacez d'abord les élèves de ce groupe vers un autre.");return}if(confirm("Supprimer le groupe "+G().nom+" ?")){const x=G();act("Groupe "+x.nom+" supprimé",()=>api("gg_groupes?id=eq."+x.id,"DELETE"),()=>api("gg_groupes","POST",{nom:x.nom,part:x.part,ordre:x.ordre}))}}
 function render(){
 $("tot").innerHTML="<b>Mme Najet : "+D.najet+"</b> <button onclick='najet()'>Corriger</button>";
-$("tabs").innerHTML=D.groupes.map((x,k)=>`<button class="${k==g?"on":""}" onclick="g=${k};render()">${esc(x.nom)}</button>`).join("")+"<button onclick='nouveauGroupe()'>+ Groupe</button>";
+$("tabs").innerHTML=D.groupes.map((x,k)=>`<button class="${k==g?"on":""}" onclick="g=${k};render()">${esc(x.nom)}</button>`).join("");
 const gr=G();if(!gr){$("vue").innerHTML="<p>Aucun groupe.</p>";return}
 $("vue").innerHTML=`<p class="part">Part Mme Najet par paiement : <input type="number" inputmode="numeric" value="${gr.part}" onchange="part(this.value)"></p>
 <div class="bar"><button class="on" style="flex:1" onclick="groupeSeance()">+1 séance aux cochés</button></div>`+
 EL().map(e=>`<div class="el ${e.seances>=4?"due":""}"><div class="l1"><input type="checkbox" class="pr" value="${e.id}" checked><b>${esc(e.nom)}</b><span class="n">${e.seances}</span></div>
 <small>${e.seances>=4?"À payer":e.seances<0?"Payé d'avance":"En cours"} · paiements : ${e.paye||0}${e.note?" · "+esc(e.note):""}</small>
+${e.tel||e.email||e.tel_parent?`<div class="ct">${e.tel?`<a href="tel:${esc(e.tel)}">📞 ${esc(e.tel)}</a>`:""}${e.tel_parent?`<a href="tel:${esc(e.tel_parent)}">👪 ${esc(e.tel_parent)}</a>`:""}${e.email?`<a href="mailto:${esc(e.email)}">✉ ${esc(e.email)}</a>`:""}</div>`:""}
 <div class="g"><button class="pay" onclick="payer(${e.id})">Payé (-4)</button><button onclick="seance(${e.id},1)">+1</button><button onclick="seance(${e.id},-1)">-1</button><button onclick="corriger(${e.id})">Séances</button>
 <select onchange="deplacer(${e.id},this.value)"><option value="">Changer de groupe…</option>${D.groupes.map(x=>x.id==gr.id?"":`<option value="${x.id}">${esc(x.nom)}</option>`).join("")}</select></div>
-<div class="sm"><span></span><button onclick="renommer(${e.id})">Nom</button><button onclick="suppr(${e.id})">🗑</button></div></div>`).join("")+
-`<div class="add"><input id="nv" placeholder="Nom du nouvel élève"><button onclick="ajout()">Ajouter</button></div>`;
+<div class="sm"><span></span><button onclick="ouvrir(${e.id})">✎ Modifier</button><span></span></div></div>`).join("")+
+`<div class="gb"><button class="on" onclick="ouvrir()">+ Élève</button><button onclick="nouveauGroupe()">+ Groupe</button></div><div class="gb"><button onclick="renGroupe()">Renommer le groupe</button><button onclick="supprGroupe()">Supprimer le groupe</button></div>`;
 $("hist").innerHTML=D.hist.map(h=>"<li>"+esc(new Date(h.created_at).toLocaleString("fr-FR"))+" — "+esc(h.txt)+"</li>").join("")}
 charger();
 </script></body></html>
