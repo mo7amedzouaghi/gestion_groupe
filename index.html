@@ -32,6 +32,9 @@ button,select,input{font:inherit;min-height:44px;padding:8px 12px;border:1px sol
 <div class="bar"><button id="fdel" style="color:#b00020" onclick="supprModal()">Supprimer l'élève</button></div></div></div><div id="vue"></div>
 <h3>Historique</h3><ul id="hist"></ul>
 <div class="bar"><button onclick="annuler()">↩ Annuler la dernière action</button><button onclick="charger()">Actualiser</button></div>
+<h3>Excel (COURS.xlsx)</h3><div class="bar"><button onclick="exportXL()">⬇ Exporter vers Excel</button><button onclick="$('xl').click()">⬆ Importer depuis Excel</button><input type="file" id="xl" accept=".xlsx,.xls" style="display:none" onchange="importXL(this.files[0]);this.value=''"></div>
+<small style="color:#555">Importer : met à jour les séances des élèves existants (même groupe et même nom), ajoute les nouveaux, ne supprime rien. La feuille « mme najet » met à jour le total.</small>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const U="https://tpqbkunioaridjvfgnvy.supabase.co/rest/v1/",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRwcWJrdW5pb2FyaWRqdmZnbnZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTQ2NDAsImV4cCI6MjExMjIzMDY0MH0.UBsN_YgkLcS2AmrUOBwzHLaYqFIz5e8A8En6W1EDeHE";
 let D={groupes:[],eleves:[],najet:0,hist:[]},g=0,pile=[],busy=false;
@@ -73,6 +76,27 @@ else act(nom+" ajouté",()=>api("gg_eleves","POST",Object.assign({seances:0},o))
 function supprModal(){const id=+$("f_id").value;fermer();suppr(id)}
 function renGroupe(){const n=prompt("Nouveau nom du groupe",G().nom);if(n&&n.trim()){const o=G().nom,i=G().id;act(o+" renommé en "+n.trim(),()=>api("gg_groupes?id=eq."+i,"PATCH",{nom:n.trim()}),()=>api("gg_groupes?id=eq."+i,"PATCH",{nom:o}))}}
 function supprGroupe(){if(EL().length){alert("Déplacez d'abord les élèves de ce groupe vers un autre.");return}if(confirm("Supprimer le groupe "+G().nom+" ?")){const x=G();act("Groupe "+x.nom+" supprimé",()=>api("gg_groupes?id=eq."+x.id,"DELETE"),()=>api("gg_groupes","POST",{nom:x.nom,part:x.part,ordre:x.ordre}))}}
+
+const norm=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase(),gk=s=>norm(s).replace(/^groupee?\s+/,"");
+function exportXL(){const wb=XLSX.utils.book_new();
+D.groupes.forEach(x=>{const r=D.eleves.filter(e=>e.groupe_id===x.id).map(e=>[e.nom,e.seances,e.tel||"",e.email||"",e.tel_parent||""]);
+XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r.length?r:[[]]),x.nom.slice(0,31))});
+const n=XLSX.utils.aoa_to_sheet([[D.najet]]);XLSX.utils.book_append_sheet(wb,n,"mme najet");
+XLSX.writeFile(wb,"COURS.xlsx")}
+async function importXL(f){if(!f)return;busy=true;try{await charger();
+const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});let maj=0,aj=0,gn=0,nj=null;const nw=[];
+for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null});
+if(norm(sn)==="mme najet"){const c=rows.map(r=>r[0]).filter(v=>typeof v==="number");const ws=wb.Sheets[sn];const a19=ws.A19&&typeof ws.A19.v==="number"?ws.A19.v:null;nj=a19!==null?a19:(c.length?c.reduce((a,b)=>a+b,0):null);continue}
+let gr=D.groupes.find(x=>gk(x.nom)===gk(sn));
+if(!gr){const nm=sn.trim();const r=await api("gg_groupes","POST",{nom:nm,part:/3\s*[eè]me/i.test(nm)?14:16,ordre:D.groupes.length+gn},true);gr=r[0];D.groupes.push(gr);gn++}
+for(const r of rows){const nom=r[0]==null?"":String(r[0]).trim().replace(/\s+/g," ");if(!nom)continue;
+let s=typeof r[1]==="number"?r[1]:(r[1]==null&&typeof r[2]==="number"&&Math.abs(r[2])<100?r[2]:null);if(s===null)continue;
+const ex=D.eleves.find(e=>e.groupe_id===gr.id&&norm(e.nom)===norm(nom));
+if(ex){if(ex.seances!==s){await setE(ex.id,{seances:s});maj++}}else{nw.push({groupe_id:gr.id,nom:nom,seances:s});aj++}}}
+if(nw.length)await api("gg_eleves","POST",nw);
+if(nj!==null&&nj!==D.najet)await putN(nj);
+await api("gg_hist","POST",{txt:"Import Excel : "+maj+" mis à jour, "+aj+" ajoutés"+(gn?", "+gn+" groupe(s) créé(s)":"")+(nj!==null?", total Najet = "+nj:"")});
+alert("Import terminé : "+maj+" mis à jour, "+aj+" ajoutés"+(nj!==null?", total Najet = "+nj:""));await charger()}catch(e){$("st").textContent="Erreur d'import : "+e.message}busy=false}
 function render(){
 $("tot").innerHTML="<b>Mme Najet : "+D.najet+"</b> <button onclick='najet()'>Corriger</button>";
 $("tabs").innerHTML=D.groupes.map((x,k)=>`<button class="${k==g?"on":""}" onclick="g=${k};render()">${esc(x.nom)}</button>`).join("");
