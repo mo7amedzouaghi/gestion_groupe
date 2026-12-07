@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestion des groupes</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0 auto;padding:10px;background:#fff;color:#222;max-width:800px}
+h1{font-size:20px}button,select,input{font-size:15px;padding:7px;border:1px solid #bbb;border-radius:6px;background:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.on{background:#0066b8;color:#fff}
+.el{border:1px solid #ddd;border-radius:8px;padding:8px;margin:6px 0}.due{background:#fff3e0;border-color:#e69500}
+.el b{font-size:17px}.n{float:right;font-size:20px;font-weight:bold}.pay{background:#18794e;color:#fff}
+.tot{background:#eef6ff;padding:10px;border-radius:8px}li{margin:4px 0}#st{color:#b00020}
+</style></head><body>
+<h1>Gestion des groupes</h1><div class="tot" id="tot"></div><div id="st"></div><div class="bar" id="tabs"></div><div id="vue"></div>
+<h3>Historique</h3><ul id="hist"></ul>
+<div class="bar"><button onclick="annuler()">↩ Annuler la dernière action</button><button onclick="charger()">Actualiser</button></div>
+<script>
+const U="https://tpqbkunioaridjvfgnvy.supabase.co/rest/v1/",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRwcWJrdW5pb2FyaWRqdmZnbnZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTQ2NDAsImV4cCI6MjExMjIzMDY0MH0.UBsN_YgkLcS2AmrUOBwzHLaYqFIz5e8A8En6W1EDeHE";
+let D={groupes:[],eleves:[],najet:0,hist:[]},g=0,pile=[],busy=false;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+async function api(p,m,b,rep){const r=await fetch(U+p,{method:m||"GET",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json",Prefer:rep?"return=representation":"return=minimal"},body:b?JSON.stringify(b):undefined});
+if(!r.ok)throw new Error(r.status+" "+await r.text());return rep||!m||m==="GET"?r.json():null}
+async function charger(){try{const [a,b,c,h]=await Promise.all([api("gg_groupes?select=*&order=ordre,id"),api("gg_eleves?select=*&order=id"),api("gg_meta?k=eq.najet&select=v"),api("gg_hist?select=txt,created_at&order=id.desc&limit=30")]);
+D={groupes:a,eleves:b,najet:+(c[0]?c[0].v:0),hist:h};g=Math.min(g,Math.max(a.length-1,0));$("st").textContent="";render()}catch(e){$("st").textContent="Erreur de connexion : "+e.message}}
+const G=()=>D.groupes[g],EL=()=>D.eleves.filter(e=>e.groupe_id===G().id);
+async function act(txt,f,u){if(busy)return;busy=true;try{await f();if(txt)await api("gg_hist","POST",{txt:txt});if(u)pile.push({txt:txt,u:u});await charger()}catch(e){$("st").textContent="Erreur : "+e.message}busy=false}
+async function annuler(){const a=pile.pop();if(!a)return;busy=true;try{await a.u();await api("gg_hist","POST",{txt:"Annulé : "+a.txt});await charger()}catch(e){$("st").textContent="Erreur : "+e.message}busy=false}
+const ELV=id=>D.eleves.find(e=>e.id===id);
+const setE=(id,o)=>api("gg_eleves?id=eq."+id,"PATCH",o);
+const putN=v=>fetch(U+"gg_meta?k=eq.najet",{method:"PATCH",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({v:v})}).then(r=>{if(!r.ok)throw new Error("najet")});
+function payer(id){const e=ELV(id),gr=G(),s=e.seances,p=e.paye,n=D.najet;
+if(s<4&&!confirm("Moins de 4 séances : paiement d'avance ?"))return;
+act(e.nom+" ("+gr.nom+") a payé : -4 séances, +"+gr.part+" Mme Najet",async()=>{await setE(id,{seances:s-4,paye:p+1});await putN(n+gr.part)},async()=>{await setE(id,{seances:s,paye:p});await putN(n)})}
+function seance(id,v){const e=ELV(id),s=e.seances;act(e.nom+" : "+(v>0?"+":"")+v+" séance",()=>setE(id,{seances:s+v}),()=>setE(id,{seances:s}))}
+function groupeSeance(){const c=[...document.querySelectorAll(".pr:checked")].map(x=>+x.value),old=c.map(i=>[i,ELV(i).seances]);
+act("Séance "+G().nom+" : "+c.length+" présents",()=>Promise.all(old.map(([i,s])=>setE(i,{seances:s+1}))),()=>Promise.all(old.map(([i,s])=>setE(i,{seances:s}))))}
+function deplacer(id,v){if(v==="")return;const e=ELV(id),from=e.groupe_id,to=+v,tn=D.groupes.find(x=>x.id===to).nom;
+act(e.nom+" : "+G().nom+" → "+tn,()=>setE(id,{groupe_id:to}),()=>setE(id,{groupe_id:from}))}
+function renommer(id){const e=ELV(id),n=prompt("Nom",e.nom);if(n&&n.trim())act("",()=>setE(id,{nom:n.trim()}))}
+function corriger(id){const e=ELV(id),n=prompt("Nombre de séances",e.seances);if(n!==null&&n.trim()!==""&&!isNaN(n)){const s=e.seances;act(e.nom+" : séances = "+n,()=>setE(id,{seances:+n}),()=>setE(id,{seances:s}))}}
+function suppr(id){const e=ELV(id);if(confirm("Supprimer "+e.nom+" ?"))act(e.nom+" supprimé",()=>api("gg_eleves?id=eq."+id,"DELETE"),()=>api("gg_eleves","POST",{groupe_id:e.groupe_id,nom:e.nom,seances:e.seances,paye:e.paye,note:e.note}))}
+function ajout(){const n=$("nv").value.trim();if(n)act(n+" ajouté à "+G().nom,()=>api("gg_eleves","POST",{groupe_id:G().id,nom:n,seances:0}))}
+function nouveauGroupe(){const n=prompt("Nom du groupe");if(!n)return;act("Groupe "+n+" créé",()=>api("gg_groupes","POST",{nom:n.trim(),part:/3\s*[eè]me/i.test(n)?14:16,ordre:D.groupes.length}))}
+function part(v){if(v!==""&&!isNaN(v))act("",()=>api("gg_groupes?id=eq."+G().id,"PATCH",{part:+v}))}
+function najet(){const n=prompt("Total Mme Najet",D.najet);if(n!==null&&n.trim()!==""&&!isNaN(n)){const o=D.najet;act("Total Mme Najet corrigé : "+n,()=>putN(+n),()=>putN(o))}}
+function render(){
+$("tot").innerHTML="<b>Mme Najet : "+D.najet+"</b> <button onclick='najet()'>Corriger</button>";
+$("tabs").innerHTML=D.groupes.map((x,k)=>`<button class="${k==g?"on":""}" onclick="g=${k};render()">${esc(x.nom)}</button>`).join("")+"<button onclick='nouveauGroupe()'>+ Groupe</button>";
+const gr=G();if(!gr){$("vue").innerHTML="<p>Aucun groupe.</p>";return}
+$("vue").innerHTML=`<p>Part Mme Najet par paiement : <input type="number" value="${gr.part}" onchange="part(this.value)" style="width:70px"></p>
+<div class="bar"><button class="on" onclick="groupeSeance()">+1 séance aux cochés</button></div>`+
+EL().map(e=>`<div class="el ${e.seances>=4?"due":""}"><span class="n">${e.seances}</span><input type="checkbox" class="pr" value="${e.id}" checked> <b>${esc(e.nom)}</b><br>
+<small>${e.seances>=4?"À payer":e.seances<0?"Payé d'avance":"En cours"} · paiements : ${e.paye||0}${e.note?" · "+esc(e.note):""}</small>
+<div class="bar"><button class="pay" onclick="payer(${e.id})">Payé (-4)</button><button onclick="seance(${e.id},1)">+1</button><button onclick="seance(${e.id},-1)">-1</button>
+<select onchange="deplacer(${e.id},this.value)"><option value="">Changer de groupe…</option>${D.groupes.map(x=>x.id==gr.id?"":`<option value="${x.id}">${esc(x.nom)}</option>`).join("")}</select>
+<button onclick="corriger(${e.id})">Séances</button><button onclick="renommer(${e.id})">Nom</button><button onclick="suppr(${e.id})">🗑</button></div></div>`).join("")+
+`<div class="bar"><input id="nv" placeholder="Nom du nouvel élève"><button onclick="ajout()">Ajouter</button></div>`;
+$("hist").innerHTML=D.hist.map(h=>"<li>"+esc(new Date(h.created_at).toLocaleString("fr-FR"))+" — "+esc(h.txt)+"</li>").join("")}
+charger();
+</script></body></html>
