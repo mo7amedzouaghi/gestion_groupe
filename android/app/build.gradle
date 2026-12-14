@@ -15,6 +15,20 @@ android {
             keyAlias 'groupes'; keyPassword 'groupes2026'
         }
     }
+    flavorDimensions 'ui'
+    productFlavors {
+        classic {
+            dimension 'ui'
+            resValue 'string', 'app_name', 'Groupes'
+            resValue 'string', 'app_url', 'https://mo7amedzouaghi.github.io/gestion_groupe/'
+        }
+        v2 {
+            dimension 'ui'
+            applicationIdSuffix '.v2'
+            resValue 'string', 'app_name', 'Groupes v2'
+            resValue 'string', 'app_url', 'https://mo7amedzouaghi.github.io/gestion_groupe/v2.html'
+        }
+    }
     buildTypes { release { minifyEnabled false; signingConfig signingConfigs.rel } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

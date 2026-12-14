@@ -20,11 +20,15 @@ jobs:
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           for i in 1 2 3 4; do gradle assembleRelease --no-daemon && exit 0; echo "Nouvel essai dans 60 s"; sleep 60; done; exit 1
-      - run: cp android/app/build/outputs/apk/release/app-release.apk GestionGroupes.apk
+      - run: |
+          cp android/app/build/outputs/apk/classic/release/app-classic-release.apk GestionGroupes.apk
+          cp android/app/build/outputs/apk/v2/release/app-v2-release.apk GestionGroupes-v2.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
           name: Application Android (dernière version)
-          body: "Télécharger GestionGroupes.apk ci-dessous et l'installer sur le téléphone."
-          files: GestionGroupes.apk
+          body: "GestionGroupes.apk = interface actuelle ; GestionGroupes-v2.apk = nouvelle interface. Les deux utilisent les mêmes données."
+          files: |
+            GestionGroupes.apk
+            GestionGroupes-v2.apk
           make_latest: true

@@ -18,7 +18,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 
 public class MainActivity extends Activity {
-    static final String URL = "https://mo7amedzouaghi.github.io/gestion_groupe/";
+    static final String BASE = "https://mo7amedzouaghi.github.io/gestion_groupe/";
     static final int PICK = 7;
     WebView web;
     ValueCallback<Uri[]> pending;
@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { toast("Aucune application pour " + sc); }
                     return true;
                 }
-                if (!u.toString().startsWith(URL)) {
+                if (!u.toString().startsWith(BASE)) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
                     return true;
                 }
@@ -62,7 +62,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        if (b != null) web.restoreState(b); else web.loadUrl(URL);
+        if (b != null) web.restoreState(b); else web.loadUrl(getString(R.string.app_url));
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
                 dir.mkdirs();
                 File f = new File(dir, name.replaceAll("[^A-Za-z0-9._ -]", "_"));
                 try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); }
-                Uri u = FileProvider.getUriForFile(MainActivity.this, "tn.zouaghi.groupes.files", f);
+                Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
                 i.putExtra(Intent.EXTRA_STREAM, u);
