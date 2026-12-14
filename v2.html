@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b5cad">
+<title>Groupes</title>
+<style>
+:root{--p:#0b5cad;--pl:#e8f1fb;--ok:#14804a;--okl:#e6f4ec;--w:#b25e00;--wl:#fff4e5;--d:#c0262d;--t:#1d2433;--m:#667085;--b:#e4e7ec;--bg:#f5f7fa}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t);padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.wrap{max-width:720px;margin:0 auto}
+header{background:var(--p);color:#fff;padding:12px 14px 10px}
+.hr{display:flex;align-items:center;gap:10px}.hr h1{font-size:20px;margin:0;flex:1}
+.kpi{display:flex;gap:8px;margin-top:10px}.kpi div{flex:1;background:#ffffff1f;border-radius:12px;padding:6px 10px}
+.kpi b{display:block;font-size:18px}.kpi span{font-size:12px;opacity:.85}
+.search{margin-top:10px;width:100%;border:0;border-radius:10px;padding:10px 12px;background:#fff;color:var(--t)}
+.chips{position:sticky;top:0;z-index:9;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:20px;background:#fff;border:1px solid var(--b);white-space:nowrap;font-size:15px}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}.chip i{font-style:normal;margin-left:6px;background:var(--w);color:#fff;border-radius:10px;padding:0 6px;font-size:12px}
+.chip.on i{background:#fff;color:var(--p)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 14px}.bar .sp{flex:1;color:var(--m);font-size:14px}
+.btn{padding:10px 14px;border-radius:10px;background:#fff;border:1px solid var(--b);font-weight:500;min-height:44px}
+.btn.p{background:var(--p);color:#fff;border-color:var(--p)}.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.d{color:var(--d)}.btn.full{width:100%}.btn:disabled{opacity:.45}
+.list{padding:0 10px 90px}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 10px 10px 12px;margin:8px 0;box-shadow:0 1px 2px #1018280d;border:1px solid transparent}
+.row.due{border-color:#f5c27a;background:#fffdf8}
+.av{width:40px;height:40px;border-radius:50%;background:var(--pl);color:var(--p);display:grid;place-items:center;font-weight:600;flex:none;text-transform:uppercase}
+.row.due .av{background:var(--wl);color:var(--w)}
+.info{flex:1;min-width:0}.info b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info small{color:var(--m);font-size:13px}
+.pill{min-width:44px;text-align:center;font-weight:700;font-size:18px;padding:6px 8px;border-radius:10px;background:var(--bg)}
+.row.due .pill{background:var(--wl);color:var(--w)}.pill.neg{color:var(--ok);background:var(--okl)}
+.q{width:44px;height:44px;border-radius:12px;background:var(--pl);color:var(--p);font-size:22px;font-weight:600;flex:none}
+.q.pay{background:var(--ok);color:#fff;font-size:14px;width:auto;padding:0 12px}
+.ck{width:26px;height:26px;accent-color:var(--p);flex:none}
+.empty{text-align:center;color:var(--m);padding:40px 20px}
+.sec{padding:14px 14px 2px;font-size:13px;color:var(--m);text-transform:uppercase;letter-spacing:.04em}
+.card{background:#fff;border-radius:14px;margin:8px 10px;padding:14px}
+.card h3{margin:0 0 8px;font-size:16px}.card p{margin:4px 0;color:var(--m);font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:15}
+nav button{flex:1;padding:8px 0 10px;font-size:12px;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+nav button.on{color:var(--p);font-weight:600}nav button span{font-size:22px;line-height:1}
+nav i{position:absolute;top:4px;left:55%;background:var(--w);color:#fff;font-style:normal;font-size:11px;border-radius:10px;padding:0 5px}
+.fab{position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:14;width:56px;height:56px;border-radius:16px;background:var(--p);color:#fff;font-size:28px;box-shadow:0 4px 12px #0b5cad55}
+.appel{position:fixed;left:10px;right:10px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:14;max-width:700px;margin:0 auto}
+.appel .btn{width:100%;box-shadow:0 4px 12px #0003;font-size:17px}
+.ov{position:fixed;inset:0;background:#0006;z-index:30;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#fff;border-radius:18px 18px 0 0;max-height:92vh;overflow:auto;padding:8px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .2s;max-width:720px;margin:0 auto}
+.sheet.op{transform:none}.grab{width:40px;height:4px;background:var(--b);border-radius:2px;margin:4px auto 12px}
+.sh{display:flex;align-items:center;gap:12px}.sh h2{margin:0;font-size:20px;flex:1}
+.cnt{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px 0}.cnt b{font-size:40px;min-width:70px;text-align:center}
+.cnt button{width:56px;height:56px;border-radius:50%;background:var(--pl);color:var(--p);font-size:28px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.acts a{flex:1;min-width:30%;text-align:center;text-decoration:none;color:var(--p);background:var(--pl);padding:10px;border-radius:10px;font-size:14px}
+label{display:block;font-size:13px;color:var(--m);margin:12px 0 4px}
+.in{width:100%;padding:11px 12px;border:1px solid var(--b);border-radius:10px;background:#fff;min-height:46px}
+.snack{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;max-width:600px;margin:0 auto;background:#1d2433;color:#fff;border-radius:12px;padding:12px 14px;display:none;align-items:center;gap:10px;box-shadow:0 6px 20px #0004}
+.snack span{flex:1;font-size:14px}.snack button{color:#8ec5ff;font-weight:600}
+.hist li{list-style:none;background:#fff;margin:6px 10px;padding:10px 12px;border-radius:12px;font-size:14px}.hist small{display:block;color:var(--m)}
+.err{background:#fde8e8;color:var(--d);margin:8px 10px;padding:10px;border-radius:10px;display:none}
+.load{position:fixed;top:0;left:0;height:3px;background:#8ec5ff;z-index:50;width:0;transition:width .3s}
+</style></head><body>
+<div class="load" id="load"></div>
+<header><div class="wrap"><div class="hr"><h1>Mes groupes</h1><button onclick="charger()" style="color:#fff;font-size:22px" aria-label="Actualiser">⟳</button></div>
+<div class="kpi"><div><b id="kN">–</b><span>Mme Najet</span></div><div><b id="kD">–</b><span>À payer</span></div><div><b id="kE">–</b><span>Élèves</span></div></div>
+<input class="search" id="q" type="search" placeholder="🔍 Rechercher un élève…" oninput="S.q=this.value;render()"></div></header>
+<div class="wrap"><div class="err" id="st"></div><main id="main"></main></div>
+<button class="fab" id="fab" onclick="ouvrir()" aria-label="Ajouter un élève">+</button>
+<div class="appel" id="appel" style="display:none"></div>
+<nav id="nav"></nav>
+<div class="ov" id="ov" onclick="fermer()"></div><div class="sheet" id="sheet"></div>
+<div class="snack" id="snack"><span id="snT"></span><button id="snU">ANNULER</button></div>
+<input type="file" id="xl" accept=".xlsx,.xls" style="display:none" onchange="importXL(this.files[0]);this.value=''">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const U="https://tpqbkunioaridjvfgnvy.supabase.co/rest/v1/",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRwcWJrdW5pb2FyaWRqdmZnbnZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTQ2NDAsImV4cCI6MjExMjIzMDY0MH0.UBsN_YgkLcS2AmrUOBwzHLaYqFIz5e8A8En6W1EDeHE";
+let D={groupes:[],eleves:[],najet:0,hist:[]},S={v:"g",g:0,q:"",appel:false,sel:new Set()},busy=false,snT;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const H={apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"};
+async function api(p,m,b,rep){const r=await fetch(U+p,{method:m||"GET",headers:Object.assign({Prefer:rep?"return=representation":"return=minimal"},H),body:b?JSON.stringify(b):undefined});
+if(!r.ok)throw new Error(r.status+" "+await r.text());return rep||!m||m==="GET"?r.json():null}
+function ld(on){$("load").style.width=on?"70%":"100%";if(!on)setTimeout(()=>$("load").style.width="0",300)}
+async function charger(){ld(1);try{const [a,b,c,h]=await Promise.all([api("gg_groupes?select=*&order=ordre,id"),api("gg_eleves?select=*&order=nom"),api("gg_meta?k=eq.najet&select=v"),api("gg_hist?select=txt,created_at&order=id.desc&limit=60")]);
+D={groupes:a,eleves:b,najet:+(c[0]?c[0].v:0),hist:h};S.g=Math.min(S.g,Math.max(a.length-1,0));$("st").style.display="none";render()}catch(e){err("Connexion impossible : "+e.message)}ld(0)}
+function err(m){$("st").textContent=m;$("st").style.display="block"}
+const G=()=>D.groupes[S.g],GR=id=>D.groupes.find(x=>x.id===id),ELV=id=>D.eleves.find(e=>e.id===id),EL=()=>G()?D.eleves.filter(e=>e.groupe_id===G().id):[];
+const due=e=>e.seances>=4,dueN=gid=>D.eleves.filter(e=>(!gid||e.groupe_id===gid)&&due(e)).length;
+const setE=(id,o)=>api("gg_eleves?id=eq."+id,"PATCH",o);
+const putN=v=>api("gg_meta?k=eq.najet","PATCH",{v:v});
+async function act(txt,f,u){if(busy)return;busy=true;ld(1);try{await f();if(txt)await api("gg_hist","POST",{txt:txt});await charger();if(u)snack(txt,u)}catch(e){err("Erreur : "+e.message)}busy=false;ld(0)}
+function snack(t,u){clearTimeout(snT);$("snT").textContent=t;$("snack").style.display="flex";
+$("snU").onclick=async()=>{$("snack").style.display="none";busy=true;try{await u();await api("gg_hist","POST",{txt:"Annulé : "+t});await charger()}catch(e){err(e.message)}busy=false};
+snT=setTimeout(()=>$("snack").style.display="none",6000)}
+const ini=n=>n.split(/\s+/).map(x=>x[0]).join("").slice(0,2);
+const stat=e=>e.seances>=4?"À payer":e.seances<0?"Payé d'avance ("+(-e.seances)+")":"Paiement dans "+(4-e.seances)+" séance(s)";
+
+/* ---- actions ---- */
+function payer(id){const e=ELV(id),gr=GR(e.groupe_id),s=e.seances,p=e.paye||0,n=D.najet;
+if(s<4&&!confirm(e.nom+" n'a que "+s+" séance(s). Enregistrer un paiement d'avance ?"))return;
+act(e.nom+" a payé · +"+gr.part+" Mme Najet",async()=>{await setE(id,{seances:s-4,paye:p+1});await putN(n+gr.part)},async()=>{await setE(id,{seances:s,paye:p});await putN(n)})}
+function seance(id,v){const e=ELV(id),s=e.seances;act(e.nom+" : "+(v>0?"+1":"−1")+" séance",()=>setE(id,{seances:s+v}),()=>setE(id,{seances:s}))}
+function valider(){const ids=[...S.sel],old=ids.map(i=>[i,ELV(i).seances]);if(!ids.length)return;S.appel=false;S.sel.clear();
+act("Séance "+G().nom+" : "+ids.length+" présent(s)",()=>Promise.all(old.map(([i,s])=>setE(i,{seances:s+1}))),()=>Promise.all(old.map(([i,s])=>setE(i,{seances:s}))))}
+function suppr(id){const e=ELV(id);if(confirm("Supprimer définitivement "+e.nom+" ?")){fermer();act(e.nom+" supprimé",()=>api("gg_eleves?id=eq."+id,"DELETE"),()=>api("gg_eleves","POST",{groupe_id:e.groupe_id,nom:e.nom,seances:e.seances,paye:e.paye,note:e.note,tel:e.tel,email:e.email,tel_parent:e.tel_parent}))}}
+function nouveauGroupe(){const n=prompt("Nom du nouveau groupe");if(!n||!n.trim())return;const nm=n.trim();act("Groupe "+nm+" créé",()=>api("gg_groupes","POST",{nom:nm,part:/3\s*[eè]me/i.test(nm)?14:16,ordre:D.groupes.length}))}
+function renGroupe(){const x=G(),n=prompt("Nom du groupe",x.nom);if(n&&n.trim()&&n.trim()!==x.nom){const o=x.nom;act(o+" → "+n.trim(),()=>api("gg_groupes?id=eq."+x.id,"PATCH",{nom:n.trim()}),()=>api("gg_groupes?id=eq."+x.id,"PATCH",{nom:o}))}}
+function partG(){const x=G(),n=prompt("Part de Mme Najet par paiement ("+x.nom+")",x.part);if(n!==null&&n.trim()!==""&&!isNaN(n)){const o=x.part;act("Part "+x.nom+" = "+n,()=>api("gg_groupes?id=eq."+x.id,"PATCH",{part:+n}),()=>api("gg_groupes?id=eq."+x.id,"PATCH",{part:o}))}}
+function supprGroupe(){const x=G();if(EL().length){alert("Le groupe contient encore des élèves. Changez-les de groupe d'abord.");return}
+if(confirm("Supprimer le groupe "+x.nom+" ?"))act("Groupe "+x.nom+" supprimé",()=>api("gg_groupes?id=eq."+x.id,"DELETE"),()=>api("gg_groupes","POST",{nom:x.nom,part:x.part,ordre:x.ordre}))}
+function najet(){const n=prompt("Total Mme Najet",D.najet);if(n!==null&&n.trim()!==""&&!isNaN(n)){const o=D.najet;act("Total Mme Najet = "+n,()=>putN(+n),()=>putN(o))}}
+
+/* ---- fiche élève (feuille du bas) ---- */
+function ouvrir(id){const e=id?ELV(id):{groupe_id:G()?G().id:null,seances:0},nw=!id;
+const ct=[e.tel?`<a href="tel:${esc(e.tel)}">📞 Élève</a>`:"",e.tel_parent?`<a href="tel:${esc(e.tel_parent)}">👪 Parent</a>`:"",e.tel?`<a href="sms:${esc(e.tel)}">💬 SMS</a>`:"",e.email?`<a href="mailto:${esc(e.email)}">✉ Email</a>`:""].join("");
+$("sheet").innerHTML=`<div class="grab"></div><div class="sh">${nw?"":`<div class="av">${esc(ini(e.nom))}</div>`}<h2>${nw?"Nouvel élève":esc(e.nom)}</h2><button class="btn" onclick="fermer()">✕</button></div>
+${nw?"":`<p style="color:var(--m);margin:6px 0 0">${esc(GR(e.groupe_id)?.nom)} · ${stat(e)} · ${e.paye||0} paiement(s)${e.note?" · "+esc(e.note):""}</p>
+<div class="cnt"><button onclick="seance(${e.id},-1);fermer()">−</button><b>${e.seances}</b><button onclick="seance(${e.id},1);fermer()">+</button></div>
+<button class="btn ok full" onclick="fermer();payer(${e.id})">💵 Paiement reçu (−4 séances, +${GR(e.groupe_id)?.part} Mme Najet)</button>
+${ct?`<div class="acts">${ct}</div>`:""}`}
+<label>Nom *</label><input class="in" id="f_nom" value="${esc(e.nom||"")}" autocomplete="off">
+<label>Groupe</label><select class="in" id="f_grp">${D.groupes.map(x=>`<option value="${x.id}" ${x.id===e.groupe_id?"selected":""}>${esc(x.nom)}</option>`).join("")}</select>
+<div class="grid2"><div><label>Téléphone élève</label><input class="in" id="f_tel" type="tel" inputmode="tel" value="${esc(e.tel||"")}"></div>
+<div><label>Téléphone parent</label><input class="in" id="f_tp" type="tel" inputmode="tel" value="${esc(e.tel_parent||"")}"></div></div>
+<label>Email</label><input class="in" id="f_em" type="email" autocapitalize="off" value="${esc(e.email||"")}">
+${nw?`<label>Séances déjà faites</label><input class="in" id="f_s" type="number" inputmode="numeric" value="0">`:`<label>Corriger le nombre de séances</label><input class="in" id="f_s" type="number" inputmode="numeric" value="${e.seances}">`}
+<div style="margin-top:16px;display:grid;gap:8px"><button class="btn p full" onclick="enreg(${id||0})">Enregistrer</button>${nw?"":`<button class="btn d full" onclick="suppr(${e.id})">Supprimer l'élève</button>`}</div>`;
+$("ov").style.display="block";requestAnimationFrame(()=>$("sheet").classList.add("op"));if(nw)setTimeout(()=>$("f_nom").focus(),250)}
+function fermer(){$("sheet").classList.remove("op");$("ov").style.display="none"}
+function enreg(id){const nom=$("f_nom").value.trim().replace(/\s+/g," ");if(!nom){alert("Le nom est obligatoire");return}
+const v=x=>x.trim()||null,s=+$("f_s").value||0;
+const o={nom:nom,groupe_id:+$("f_grp").value,tel:v($("f_tel").value),email:v($("f_em").value),tel_parent:v($("f_tp").value),seances:s};fermer();
+if(id){const e=ELV(id),old={nom:e.nom,groupe_id:e.groupe_id,tel:e.tel||null,email:e.email||null,tel_parent:e.tel_parent||null,seances:e.seances};
+const ch=old.groupe_id!==o.groupe_id?" → "+GR(o.groupe_id).nom:"";act(nom+" modifié"+ch,()=>setE(id,o),()=>setE(id,old))}
+else{const gi=D.groupes.findIndex(x=>x.id===o.groupe_id);if(gi>=0)S.g=gi;act(nom+" ajouté",()=>api("gg_eleves","POST",o))}}
+
+/* ---- affichage ---- */
+function row(e,showG){const p=e.seances<0?"pill neg":"pill";
+if(S.appel)return `<label class="row" style="margin:8px 0"><input type="checkbox" class="ck" ${S.sel.has(e.id)?"checked":""} onchange="this.checked?S.sel.add(${e.id}):S.sel.delete(${e.id});appelBar()"><div class="av">${esc(ini(e.nom))}</div><div class="info"><b>${esc(e.nom)}</b><small>${e.seances} séance(s)</small></div></label>`;
+return `<div class="row ${due(e)?"due":""}"><div class="av" onclick="ouvrir(${e.id})">${esc(ini(e.nom))}</div>
+<div class="info" onclick="ouvrir(${e.id})"><b>${esc(e.nom)}</b><small>${showG?esc(GR(e.groupe_id)?.nom)+" · ":""}${stat(e)}</small></div>
+<div class="${p}" onclick="ouvrir(${e.id})">${e.seances}</div>${due(e)?`<button class="q pay" onclick="payer(${e.id})">Payé</button>`:`<button class="q" onclick="seance(${e.id},1)" aria-label="+1 séance">+</button>`}</div>`}
+function appelBar(){$("appel").innerHTML=`<button class="btn p" onclick="valider()">✓ Valider la séance · ${S.sel.size} présent(s)</button>`}
+function vGroupes(){
+const q=S.q.trim().toLowerCase();
+if(q){const r=D.eleves.filter(e=>e.nom.toLowerCase().includes(q)||(e.tel||"").includes(q)||(e.tel_parent||"").includes(q));
+return `<div class="sec">${r.length} résultat(s)</div><div class="list">${r.map(e=>row(e,true)).join("")||'<div class="empty">Aucun élève trouvé</div>'}</div>`}
+const gr=G();let h=`<div class="chips">${D.groupes.map((x,k)=>{const n=dueN(x.id);return `<button class="chip ${k===S.g?"on":""}" onclick="S.g=${k};S.appel=false;S.sel.clear();render()">${esc(x.nom)}${n?`<i>${n}</i>`:""}</button>`}).join("")}<button class="chip" onclick="nouveauGroupe()">＋ Groupe</button></div>`;
+if(!gr)return h+'<div class="empty">Aucun groupe. Touchez « ＋ Groupe ».</div>';
+const el=EL();
+h+=`<div class="bar"><span class="sp">${el.length} élève(s) · part ${gr.part}</span>${S.appel?`<button class="btn" onclick="S.appel=false;S.sel.clear();render()">Annuler</button>`:`<button class="btn p" onclick="S.appel=true;S.sel=new Set(EL().map(e=>e.id));render()">📋 Faire l'appel</button><button class="btn" onclick="menuG()">⋯</button>`}</div>`;
+if(S.appel)h+=`<div class="bar"><button class="btn" onclick="S.sel=new Set(EL().map(e=>e.id));render()">Tous présents</button><button class="btn" onclick="S.sel.clear();render()">Aucun</button></div>`;
+return h+`<div class="list">${el.map(e=>row(e)).join("")||'<div class="empty">Aucun élève dans ce groupe.<br>Touchez ＋ pour en ajouter.</div>'}</div>`}
+function menuG(){const x=G();$("sheet").innerHTML=`<div class="grab"></div><div class="sh"><h2>${esc(x.nom)}</h2><button class="btn" onclick="fermer()">✕</button></div>
+<div style="display:grid;gap:8px;margin-top:14px"><button class="btn full" onclick="fermer();renGroupe()">✎ Renommer le groupe</button><button class="btn full" onclick="fermer();partG()">💵 Part Mme Najet (${x.part})</button><button class="btn full" onclick="fermer();nouveauGroupe()">＋ Nouveau groupe</button><button class="btn d full" onclick="fermer();supprGroupe()">Supprimer le groupe</button></div>`;
+$("ov").style.display="block";requestAnimationFrame(()=>$("sheet").classList.add("op"))}
+function vDue(){const r=D.eleves.filter(due).sort((a,b)=>b.seances-a.seances);
+return `<div class="sec">${r.length} élève(s) à payer</div><div class="list">${r.map(e=>row(e,true)).join("")||'<div class="empty">🎉 Personne n\'est en attente de paiement.</div>'}</div>`}
+function vHist(){return `<div class="sec">Dernières actions</div><ul class="hist" style="padding:0">${D.hist.map(h=>`<li>${esc(h.txt)}<small>${new Date(h.created_at).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})}</small></li>`).join("")||'<div class="empty">Aucune action</div>'}</ul>`}
+function vPlus(){return `<div class="card"><h3>Mme Najet</h3><p>Total actuel : <b style="color:var(--t)">${D.najet}</b></p><p>Chaque paiement ajoute la part du groupe (16, ou 14 pour la 3ème).</p><button class="btn" onclick="najet()" style="margin-top:8px">Corriger le total</button></div>
+<div class="card"><h3>Classeur Excel (COURS.xlsx)</h3><p>Exporter : crée le classeur${window.Android?" et ouvre « Partager » (choisir OneDrive)":""}.</p><p>Importer : met à jour les séances depuis un COURS.xlsx, ajoute les nouveaux élèves, ne supprime rien.</p>
+<div class="grid2" style="margin-top:10px"><button class="btn p" onclick="exportXL()">⬇ Exporter</button><button class="btn" onclick="$('xl').click()">⬆ Importer</button></div></div>
+<div class="card"><h3>Groupes</h3><p>${D.groupes.length} groupes · ${D.eleves.length} élèves</p><button class="btn" onclick="nouveauGroupe()" style="margin-top:8px">＋ Nouveau groupe</button></div>
+<div class="card"><h3>Application Android</h3><p><a href="https://github.com/mo7amedzouaghi/gestion_groupe/releases/download/apk-latest/GestionGroupes.apk">Télécharger GestionGroupes.apk</a></p></div>`}
+function render(){
+$("kN").textContent=D.najet;$("kD").textContent=dueN();$("kE").textContent=D.eleves.length;
+const v={g:vGroupes,d:vDue,h:vHist,p:vPlus}[S.v];$("main").innerHTML=v();
+$("q").style.display=S.v==="g"?"":"none";
+$("fab").style.display=S.v==="g"&&!S.appel?"":"none";
+$("appel").style.display=S.appel&&S.v==="g"?"":"none";if(S.appel)appelBar();
+const n=dueN();$("nav").innerHTML=[["g","👥","Groupes"],["d","💵","À payer"],["h","🕘","Historique"],["p","⚙","Plus"]].map(([k,i,l])=>`<button class="${S.v===k?"on":""}" onclick="S.v='${k}';S.appel=false;render();scrollTo(0,0)"><span>${i}</span>${l}${k==="d"&&n?`<i>${n}</i>`:""}</button>`).join("")}
+
+/* ---- Excel ---- */
+const norm=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase(),gk=s=>norm(s).replace(/^groupee?\s+/,"");
+function exportXL(){const wb=XLSX.utils.book_new();
+D.groupes.forEach(x=>{const r=D.eleves.filter(e=>e.groupe_id===x.id).map(e=>[e.nom,e.seances,e.tel||"",e.email||"",e.tel_parent||""]);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r.length?r:[[]]),x.nom.slice(0,31))});
+XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[D.najet]]),"mme najet");
+if(window.Android&&Android.shareFile)Android.shareFile("COURS.xlsx",XLSX.write(wb,{bookType:"xlsx",type:"base64"}));else XLSX.writeFile(wb,"COURS.xlsx")}
+async function importXL(f){if(!f)return;busy=true;ld(1);try{await charger();
+const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});let maj=0,gn=0,nj=null;const nw=[];
+for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null});
+if(norm(sn)==="mme najet"){const ws=wb.Sheets[sn],c=rows.map(r=>r[0]).filter(v=>typeof v==="number");nj=ws.A19&&typeof ws.A19.v==="number"?ws.A19.v:(c.length?c.reduce((a,b)=>a+b,0):null);continue}
+if(/^script|mode emploi/i.test(sn))continue;
+let gr=D.groupes.find(x=>gk(x.nom)===gk(sn));
+if(!gr){const nm=sn.trim();gr=(await api("gg_groupes","POST",{nom:nm,part:/3\s*[eè]me/i.test(nm)?14:16,ordre:D.groupes.length+gn},true))[0];D.groupes.push(gr);gn++}
+for(const r of rows){const nom=r[0]==null?"":String(r[0]).trim().replace(/\s+/g," ");if(!nom)continue;
+const s=typeof r[1]==="number"?r[1]:(r[1]==null&&typeof r[2]==="number"&&Math.abs(r[2])<100?r[2]:null);if(s===null)continue;
+const ex=D.eleves.find(e=>e.groupe_id===gr.id&&norm(e.nom)===norm(nom));
+if(ex){if(ex.seances!==s){await setE(ex.id,{seances:s});maj++}}else nw.push({groupe_id:gr.id,nom:nom,seances:s})}}
+if(nw.length)await api("gg_eleves","POST",nw);if(nj!==null&&nj!==D.najet)await putN(nj);
+const t="Import Excel : "+maj+" mis à jour, "+nw.length+" ajouté(s)"+(gn?", "+gn+" groupe(s) créé(s)":"")+(nj!==null?", total Najet "+nj:"");
+await api("gg_hist","POST",{txt:t});alert(t);await charger()}catch(e){err("Erreur d'import : "+e.message)}busy=false;ld(0)}
+charger();
+</script></body></html>
