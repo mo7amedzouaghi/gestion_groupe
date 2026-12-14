@@ -32,7 +32,7 @@ button,select,input{font:inherit;min-height:44px;padding:8px 12px;border:1px sol
 <div class="bar"><button id="fdel" style="color:#b00020" onclick="supprModal()">Supprimer l'élève</button></div></div></div><div id="vue"></div>
 <h3>Historique</h3><ul id="hist"></ul>
 <div class="bar"><button onclick="annuler()">↩ Annuler la dernière action</button><button onclick="charger()">Actualiser</button></div>
-<h3>Excel (COURS.xlsx)</h3><div class="bar"><button onclick="exportXL()">⬇ Exporter vers Excel</button><button onclick="$('xl').click()">⬆ Importer depuis Excel</button><input type="file" id="xl" accept=".xlsx,.xls" style="display:none" onchange="importXL(this.files[0]);this.value=''"></div>
+<h3>Excel (COURS.xlsx)</h3><div class="bar"><button onclick="exportXL()">⬇ Exporter / envoyer vers OneDrive</button><button onclick="$('xl').click()">⬆ Importer depuis Excel</button><input type="file" id="xl" accept=".xlsx,.xls" style="display:none" onchange="importXL(this.files[0]);this.value=''"></div>
 <small style="color:#555">Importer : met à jour les séances des élèves existants (même groupe et même nom), ajoute les nouveaux, ne supprime rien. La feuille « mme najet » met à jour le total.</small>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -82,7 +82,7 @@ function exportXL(){const wb=XLSX.utils.book_new();
 D.groupes.forEach(x=>{const r=D.eleves.filter(e=>e.groupe_id===x.id).map(e=>[e.nom,e.seances,e.tel||"",e.email||"",e.tel_parent||""]);
 XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r.length?r:[[]]),x.nom.slice(0,31))});
 const n=XLSX.utils.aoa_to_sheet([[D.najet]]);XLSX.utils.book_append_sheet(wb,n,"mme najet");
-XLSX.writeFile(wb,"COURS.xlsx")}
+if(window.Android&&Android.shareFile){Android.shareFile("COURS.xlsx",XLSX.write(wb,{bookType:"xlsx",type:"base64"}))}else XLSX.writeFile(wb,"COURS.xlsx")}
 async function importXL(f){if(!f)return;busy=true;try{await charger();
 const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});let maj=0,aj=0,gn=0,nj=null;const nw=[];
 for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null});
